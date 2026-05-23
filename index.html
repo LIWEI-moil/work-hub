@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌿 东方树叶口味人格测试</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- Tailwind 自定义配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        tea: {
+                            green: '#7CB342',
+                            dark: '#5D4037',
+                            light: '#8D6E63',
+                            cream: '#FFF8E1',
+                            jasmine: '#81C784',
+                            oolong: '#6D4C41',
+                            black: '#8B4513',
+                            mint: '#A5D6A7'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['PingFang SC', 'Microsoft YaHei', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .card-shadow {
+                box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            }
+            .tea-gradient {
+                background: linear-gradient(135deg, #E8F5E9 0%, #FFF8E1 100%);
+            }
+            .option-hover {
+                transition: all 0.3s ease;
+            }
+            .option-hover:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(124, 179, 66, 0.2);
+            }
+            .fade-in {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+            .slide-up {
+                animation: slideUp 0.5s ease-out;
+            }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="tea-gradient min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-2xl min-h-screen flex flex-col">
+        
+        <!-- 首页 -->
+        <div id="home-page" class="flex-1 flex flex-col items-center justify-center fade-in">
+            <div class="text-center mb-8">
+                <div class="text-6xl mb-4">🍵</div>
+                <h1 class="text-[clamp(1.8rem,5vw,2.5rem)] font-bold text-tea-dark mb-4 text-shadow">
+                    东方树叶口味人格测试
+                </h1>
+                <p class="text-tea-light text-lg mb-2">
+                    一杯茶，折射出你的内心世界
+                </p>
+            </div>
+            
+            <div class="bg-white/80 backdrop-blur-sm rounded-2xl p-6 card-shadow mb-8 w-full">
+                <p class="text-tea-dark leading-relaxed text-center">
+                    每个人都有属于自己的茶味人格。<br>
+                    是清新如绿茶，还是沉稳如乌龙？<br>
+                    是温暖如红茶，还是优雅如茉莉？<br>
+                    <span class="text-tea-green font-medium">9道题，解锁你的茶系人格！</span>
+                </p>
+            </div>
+            
+            <button onclick="startTest()" 
+                class="bg-tea-green hover:bg-tea-green/90 text-white font-medium py-4 px-12 rounded-full text-lg option-hover card-shadow">
+                <i class="fa fa-leaf mr-2"></i>开始测试
+            </button>
+            
+            <p class="text-tea-light/70 text-sm mt-6">
+                <i class="fa fa-clock-o mr-1"></i> 预计用时：2分钟
+            </p>
+        </div>
+        
+        <!-- 测试页 -->
+        <div id="test-page" class="flex-1 flex-col hidden">
+            <!-- 进度条 -->
+            <div class="mb-6">
+                <div class="flex justify-between text-sm text-tea-light mb-2">
+                    <span>测试进度</span>
+                    <span id="progress-text">1 / 9</span>
+                </div>
+                <div class="h-2 bg-white/50 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-tea-green rounded-full transition-all duration-500" style="width: 11%"></div>
+                </div>
+            </div>
+            
+            <!-- 题目卡片 -->
+            <div class="flex-1 flex flex-col justify-center">
+                <div id="question-card" class="bg-white/90 backdrop-blur-sm rounded-2xl p-6 card-shadow slide-up">
+                    <div class="flex items-center mb-4">
+                        <span class="bg-tea-green text-white text-sm px-3 py-1 rounded-full">
+                            第 <span id="question-num">1</span> 题
+                        </span>
+                    </div>
+                    
+                    <h2 id="question-title" class="text-xl font-medium text-tea-dark mb-6">
+                        周末下午你更倾向于？
+                    </h2>
+                    
+                    <div id="options-container" class="space-y-3">
+                        <!-- 选项将通过JS动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 结果页 -->
+        <div id="result-page" class="flex-1 flex-col hidden">
+            <div id="result-card" class="bg-white/90 backdrop-blur-sm rounded-2xl p-6 card-shadow fade-in my-auto">
+                <div class="text-center mb-6">
+                    <div id="result-icon" class="text-5xl mb-3">🍃</div>
+                    <h2 id="result-title" class="text-2xl font-bold text-tea-dark mb-2">
+                        绿茶人格
+                    </h2>
+                    <p id="result-subtitle" class="text-tea-green font-medium">
+                        清新治愈系
+                    </p>
+                </div>
+                
+                <div class="border-t border-gray-100 pt-6 mb-6">
+                    <h3 class="text-lg font-medium text-tea-dark mb-3 flex items-center">
+                        <i class="fa fa-star text-tea-green mr-2"></i>核心特质
+                    </h3>
+                    <div id="result-traits" class="flex flex-wrap gap-2">
+                        <span class="bg-tea-green/10 text-tea-green px-3 py-1 rounded-full text-sm">清新自然</span>
+                        <span class="bg-tea-green/10 text-tea-green px-3 py-1 rounded-full text-sm">内敛沉静</span>
+                        <span class="bg-tea-green/10 text-tea-green px-3 py-1 rounded-full text-sm">独立思考</span>
+                    </div>
+                </div>
+                
+                <div class="border-t border-gray-100 pt-6 mb-6">
+                    <h3 class="text-lg font-medium text-tea-dark mb-3 flex items-center">
+                        <i class="fa fa-comment text-tea-green mr-2"></i>人格解读
+                    </h3>
+                    <p id="result-desc" class="text-tea-light leading-relaxed">
+                        你就像一杯清冽的绿茶，自带治愈人心的力量。在喧嚣的世界里，你总能保持内心的宁静，享受独处的时光。你的存在本身就是一种温柔，不张扬却让人倍感舒适。
+                    </p>
+                </div>
+                
+                <div class="bg-tea-cream/50 rounded-xl p-4 text-center">
+                    <p class="text-tea-dark text-sm">
+                        <i class="fa fa-quote-left text-tea-green/50 mr-1"></i>
+                        <span id="result-quote">清水出芙蓉，天然去雕饰</span>
+                        <i class="fa fa-quote-right text-tea-green/50 ml-1"></i>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- 分享区域 -->
+            <div class="mt-6 text-center slide-up">
+                <p class="text-tea-light mb-4">
+                    <i class="fa fa-share-alt mr-1"></i> 截图分享给朋友，看看他们是什么茶系人格~
+                </p>
+                <div class="flex gap-4 justify-center">
+                    <button onclick="restartTest()" 
+                        class="bg-white hover:bg-gray-50 text-tea-green border border-tea-green font-medium py-3 px-8 rounded-full option-hover">
+                        <i class="fa fa-refresh mr-2"></i>再测一次
+                    </button>
+                </div>
+                
+                <p class="text-tea-light/50 text-xs mt-8">
+                    🌿 东方树叶 · 一口回到自然
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 题目数据
+        const questions = [
+            {
+                title: "周末下午你更倾向于？",
+                options: [
+                    { letter: "A", text: "宅家看书听音乐" },
+                    { letter: "B", text: "和朋友探店打卡" },
+                    { letter: "C", text: "公园散步晒太阳" },
+                    { letter: "D", text: "在家追剧吃零食" }
+                ]
+            },
+            {
+                title: "你更喜欢哪种天气？",
+                options: [
+                    { letter: "A", text: "细雨绵绵的阴天" },
+                    { letter: "B", text: "晴空万里的晴天" },
+                    { letter: "C", text: "微风习习的秋天" },
+                    { letter: "D", text: "雪花飘落的冬天" }
+                ]
+            },
+            {
+                title: "朋友聚会你通常是？",
+                options: [
+                    { letter: "A", text: "安静倾听的观察者" },
+                    { letter: "B", text: "活跃气氛的带动者" },
+                    { letter: "C", text: "温和调节的协调者" },
+                    { letter: "D", text: "默默付出的照顾者" }
+                ]
+            },
+            {
+                title: "遇到压力时你会？",
+                options: [
+                    { letter: "A", text: "独自消化思考" },
+                    { letter: "B", text: "找人倾诉吐槽" },
+                    { letter: "C", text: "运动释放压力" },
+                    { letter: "D", text: "美食治愈一切" }
+                ]
+            },
+            {
+                title: "你更偏好哪种旅行方式？",
+                options: [
+                    { letter: "A", text: "深度文化游" },
+                    { letter: "B", text: "网红打卡游" },
+                    { letter: "C", text: "自然风光游" },
+                    { letter: "D", text: "休闲度假游" }
+                ]
+            },
+            {
+                title: "你的穿衣风格是？",
+                options: [
+                    { letter: "A", text: "简约基础款" },
+                    { letter: "B", text: "潮流时尚款" },
+                    { letter: "C", text: "文艺复古风" },
+                    { letter: "D", text: "舒适休闲风" }
+                ]
+            },
+            {
+                title: "喝咖啡/茶时你喜欢？",
+                options: [
+                    { letter: "A", text: "纯茶/黑咖啡" },
+                    { letter: "B", text: "加奶加糖" },
+                    { letter: "C", text: "加冰块" },
+                    { letter: "D", text: "搭配甜点" }
+                ]
+            },
+            {
+                title: "你更看重朋友的？",
+                options: [
+                    { letter: "A", text: "思想共鸣" },
+                    { letter: "B", text: "有趣好玩" },
+                    { letter: "C", text: "可靠踏实" },
+                    { letter: "D", text: "温柔体贴" }
+                ]
+            },
+            {
+                title: "理想的居住环境是？",
+                options: [
+                    { letter: "A", text: "安静的图书馆旁" },
+                    { letter: "B", text: "繁华的市中心" },
+                    { letter: "C", text: "靠近公园绿地" },
+                    { letter: "D", text: "温馨的小区里" }
+                ]
+            }
+        ];
+
+        // 人格结果数据
+        const results = {
+            A: {
+                icon: "🍃",
+                title: "绿茶人格",
+                subtitle: "清新治愈系",
+                color: "tea-green",
+                traits: ["清新自然", "内敛沉静", "独立思考", "精神洁癖", "追求本真"],
+                desc: "你就像一杯清冽的绿茶，自带治愈人心的力量。在喧嚣的世界里，你总能保持内心的宁静，享受独处的时光。你的存在本身就是一种温柔，不张扬却让人倍感舒适。你追求精神世界的富足，比起热闹的社交，更愿意与自己对话。",
+                quote: "清水出芙蓉，天然去雕饰"
+            },
+            B: {
+                icon: "🫖",
+                title: "乌龙茶人格",
+                subtitle: "沉稳内敛系",
+                color: "tea-oolong",
+                traits: ["成熟稳重", "深思熟虑", "外冷内热", "品味独特", "底蕴深厚"],
+                desc: "你就像一泡醇厚的乌龙茶，初品平淡，越品越有味道。你有着超越年龄的成熟与睿智，不轻易表露情绪，却总能在关键时刻给出最靠谱的建议。你的魅力需要细细品味，懂你的人自然会懂。",
+                quote: "岁月沉淀，方显真味"
+            },
+            C: {
+                icon: "☕",
+                title: "红茶人格",
+                subtitle: "温暖治愈系",
+                color: "tea-black",
+                traits: ["温暖阳光", "包容大度", "亲和力强", "正能量", "治愈人心"],
+                desc: "你就像一杯温热的红茶，自带阳光的温度。你总能给身边的人带来温暖和力量，像冬日里的暖阳，让人忍不住想要靠近。你的乐观具有感染力，无论遇到什么困难，你都能找到积极的一面。",
+                quote: "心有暖阳，何惧风霜"
+            },
+            D: {
+                icon: "🌸",
+                title: "茉莉花茶人格",
+                subtitle: "优雅浪漫系",
+                color: "tea-jasmine",
+                traits: ["优雅知性", "浪漫细腻", "追求美好", "艺术气质", "温柔坚定"],
+                desc: "你就像一杯芬芳的茉莉花茶，自带优雅的气质和浪漫的灵魂。你对生活有着美好的追求，注重生活的仪式感，在平凡的日子里也能开出花来。你的温柔不是软弱，而是一种坚定的力量。",
+                quote: "暗香浮动，优雅自来"
+            }
+        };
+
+        // 全局变量
+        let currentQuestion = 0;
+        let answers = { A: 0, B: 0, C: 0, D: 0 };
+
+        // 开始测试
+        function startTest() {
+            document.getElementById('home-page').classList.add('hidden');
+            document.getElementById('test-page').classList.remove('hidden');
+            document.getElementById('test-page').classList.add('flex');
+            currentQuestion = 0;
+            answers = { A: 0, B: 0, C: 0, D: 0 };
+            renderQuestion();
+        }
+
+        // 渲染题目
+        function renderQuestion() {
+            const question = questions[currentQuestion];
+            const questionCard = document.getElementById('question-card');
+            
+            // 添加动画
+            questionCard.classList.remove('slide-up');
+            void questionCard.offsetWidth; // 触发重绘
+            questionCard.classList.add('slide-up');
+            
+            // 更新题目信息
+            document.getElementById('question-num').textContent = currentQuestion + 1;
+            document.getElementById('question-title').textContent = question.title;
+            document.getElementById('progress-text').textContent = `${currentQuestion + 1} / 9`;
+            document.getElementById('progress-bar').style.width = `${((currentQuestion + 1) / 9) * 100}%`;
+            
+            // 渲染选项
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionEl = document.createElement('button');
+                optionEl.className = `w-full text-left p-4 rounded-xl border-2 border-gray-100 
+                    hover:border-tea-green hover:bg-tea-green/5 option-hover
+                    active:bg-tea-green/10 transition-all duration-300 flex items-center`;
+                optionEl.innerHTML = `
+                    <span class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center 
+                        text-tea-dark font-medium mr-3 text-sm">${option.letter}</span>
+                    <span class="text-tea-dark">${option.text}</span>
+                `;
+                optionEl.onclick = () => selectOption(option.letter);
+                optionsContainer.appendChild(optionEl);
+            });
+        }
+
+        // 选择选项
+        function selectOption(letter) {
+            answers[letter]++;
+            
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // 显示结果
+        function showResult() {
+            // 找出最多的选项（并列时按A>B>C>D优先级）
+            let maxLetter = 'A';
+            let maxCount = answers['A'];
+            
+            ['B', 'C', 'D'].forEach(letter => {
+                if (answers[letter] > maxCount) {
+                    maxCount = answers[letter];
+                    maxLetter = letter;
+                }
+            });
+            
+            const result = results[maxLetter];
+            
+            // 更新结果页面
+            document.getElementById('result-icon').textContent = result.icon;
+            document.getElementById('result-title').textContent = result.title;
+            document.getElementById('result-subtitle').textContent = result.subtitle;
+            document.getElementById('result-subtitle').className = `text-${result.color} font-medium`;
+            document.getElementById('result-desc').textContent = result.desc;
+            document.getElementById('result-quote').textContent = result.quote;
+            
+            // 渲染特质标签
+            const traitsContainer = document.getElementById('result-traits');
+            traitsContainer.innerHTML = '';
+            result.traits.forEach(trait => {
+                const span = document.createElement('span');
+                span.className = `bg-${result.color}/10 text-${result.color} px-3 py-1 rounded-full text-sm`;
+                span.textContent = trait;
+                traitsContainer.appendChild(span);
+            });
+            
+            // 切换页面
+            document.getElementById('test-page').classList.add('hidden');
+            document.getElementById('test-page').classList.remove('flex');
+            document.getElementById('result-page').classList.remove('hidden');
+            document.getElementById('result-page').classList.add('flex');
+        }
+
+        // 重新测试
+        function restartTest() {
+            document.getElementById('result-page').classList.add('hidden');
+            document.getElementById('result-page').classList.remove('flex');
+            document.getElementById('home-page').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
