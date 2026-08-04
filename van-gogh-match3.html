@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>梵高·星空消消乐</title>
+    <style>
+        :root {
+            --bg: #1a1a2e;
+            --star-bg: #0d1b3e;
+            --gold: #f4a261;
+            --gold-dark: #d4893a;
+            --sunflower: #e9c46a;
+            --iris: #7b5ea7;
+            --wheat: #d4a853;
+            --almond: #89b7c3;
+            --bedroom: #e07a5f;
+            --text: #f5e6d3;
+            --panel-bg: rgba(20, 25, 50, 0.9);
+            --score-glow: rgba(244, 162, 97, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: linear-gradient(135deg, #0d1b3e 0%, #1a1a2e 30%, #162447 60%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        /* 星空背景 */
+        .stars-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: #ffd700;
+            border-radius: 50%;
+            animation: twinkle var(--dur) ease-in-out infinite;
+            animation-delay: var(--delay);
+            opacity: 0;
+        }
+
+        @keyframes twinkle {
+            0%,
+            100% {
+                opacity: 0.2;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.9;
+                transform: scale(1.5);
+            }
+        }
+
+        /* 旋转星空背景 */
+        .swirl-bg {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 600px;
+            height: 600px;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.06;
+        }
+
+        .swirl {
+            position: absolute;
+            border: 2px solid #ffd700;
+            border-radius: 50%;
+            animation: swirlRotate 40s linear infinite;
+        }
+        .swirl:nth-child(1) {
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+        .swirl:nth-child(2) {
+            width: 70%;
+            height: 70%;
+            top: 15%;
+            left: 15%;
+            animation-direction: reverse;
+            animation-duration: 30s;
+        }
+        .swirl:nth-child(3) {
+            width: 40%;
+            height: 40%;
+            top: 30%;
+            left: 30%;
+            animation-duration: 20s;
+        }
+
+        @keyframes swirlRotate {
+            from {
+                transform: rotate(0deg) scale(1);
+            }
+            25% {
+                transform: rotate(90deg) scale(1.1);
+            }
+            50% {
+                transform: rotate(180deg) scale(1);
+            }
+            75% {
+                transform: rotate(270deg) scale(0.9);
+            }
+            to {
+                transform: rotate(360deg) scale(1);
+            }
+        }
+
+        /* 主容器 */
+        .game-container {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+            padding: 24px;
+            border-radius: 24px;
+            background: radial-gradient(ellipse at center, rgba(20, 30, 60, 0.5) 0%, transparent 70%);
+            border: 2px solid rgba(244, 162, 97, 0.2);
+            box-shadow: 0 0 60px rgba(244, 162, 97, 0.08), inset 0 0 60px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 标题 */
+        .title-area {
+            text-align: center;
+            margin-bottom: 4px;
+            padding: 8px 32px;
+            background: linear-gradient(180deg, rgba(255, 215, 0, 0.08) 0%, transparent 100%);
+            border-radius: 16px;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.15);
+        }
+
+        .title {
+            font-size: 2.4em;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5), 0 0 40px rgba(255, 215, 0, 0.3);
+            letter-spacing: 4px;
+            font-family: 'Georgia', serif;
+        }
+
+        .subtitle {
+            font-size: 0.95em;
+            color: #f4a261;
+            letter-spacing: 6px;
+            margin-top: 4px;
+            opacity: 0.8;
+        }
+
+        /* 面板 */
+        .panel {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            background: linear-gradient(180deg, rgba(25, 35, 65, 0.95), rgba(20, 25, 50, 0.95));
+            border-radius: 18px;
+            padding: 14px 28px;
+            border: 2px solid rgba(244, 162, 97, 0.35);
+            box-shadow: 0 6px 28px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(10px);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            padding: 4px 14px;
+            border-radius: 12px;
+            background: rgba(255, 215, 0, 0.05);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            min-width: 56px;
+        }
+
+        .stat-label {
+            font-size: 0.7em;
+            color: #d4a853;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .stat-value {
+            font-size: 1.7em;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 12px rgba(255, 215, 0, 0.5);
+            min-width: 50px;
+            text-align: center;
+            transition: all 0.25s ease;
+        }
+
+        .stat-value.bump {
+            animation: bumpNum 0.4s ease-out;
+        }
+
+        @keyframes bumpNum {
+            0% {
+                transform: scale(1);
+            }
+            30% {
+                transform: scale(1.4);
+                color: #fff;
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* 棋盘 */
+        .board-wrapper {
+            position: relative;
+            background: rgba(15, 20, 45, 0.92);
+            border-radius: 18px;
+            padding: 10px;
+            border: 3px solid rgba(244, 162, 97, 0.4);
+            box-shadow: 0 0 50px rgba(244, 162, 97, 0.12), 0 0 80px rgba(100, 80, 200, 0.06), inset 0 0 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .board {
+            display: grid;
+            gap: 3px;
+            position: relative;
+        }
+
+        .cell {
+            width: 54px;
+            height: 54px;
+            border-radius: 10px;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+            will-change: transform;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        /* 交换动画 */
+        .cell.swap-right {
+            animation: swapRight 0.25s ease-out;
+        }
+        .cell.swap-left {
+            animation: swapLeft 0.25s ease-out;
+        }
+        .cell.swap-down {
+            animation: swapDown 0.25s ease-out;
+        }
+        .cell.swap-up {
+            animation: swapUp 0.25s ease-out;
+        }
+
+        @keyframes swapRight {
+            0% { transform: translateX(0); }
+            40% { transform: translateX(35px); }
+            100% { transform: translateX(0); }
+        }
+        @keyframes swapLeft {
+            0% { transform: translateX(0); }
+            40% { transform: translateX(-35px); }
+            100% { transform: translateX(0); }
+        }
+        @keyframes swapDown {
+            0% { transform: translateY(0); }
+            40% { transform: translateY(35px); }
+            100% { transform: translateY(0); }
+        }
+        @keyframes swapUp {
+            0% { transform: translateY(0); }
+            40% { transform: translateY(-35px); }
+            100% { transform: translateY(0); }
+        }
+
+        .cell:hover {
+            transform: scale(1.06);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+            z-index: 2;
+        }
+
+        .cell:active {
+            transform: scale(0.95);
+        }
+
+        .cell.selected {
+            animation: pulse 0.8s ease-in-out infinite;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.8), 0 0 40px rgba(255, 215, 0, 0.4);
+            z-index: 3;
+        }
+
+        @keyframes pulse {
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(255, 215, 0, 0.8), 0 0 40px rgba(255, 215, 0, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(255, 215, 0, 1), 0 0 60px rgba(255, 215, 0, 0.6);
+            }
+        }
+
+        /* 画作方块样式 */
+        .tile-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            transition: all 0.2s ease;
+        }
+
+        /* 星空 (Starry Night) */
+        .tile-starry {
+            background: linear-gradient(180deg, #1a3a5c 0%, #0d2137 30%, #1b4f72 60%, #0a1628 100%);
+            color: #ffd700;
+            position: relative;
+        }
+        .tile-starry::before {
+            content: '✦';
+            position: absolute;
+            font-size: 1.2em;
+            color: #ffd700;
+            animation: starFloat 2s ease-in-out infinite;
+        }
+        .tile-starry::after {
+            content: '';
+            position: absolute;
+            width: 60%;
+            height: 2px;
+            background: rgba(255, 215, 0, 0.5);
+            border-radius: 50%;
+            animation: swirlLine 3s ease-in-out infinite;
+        }
+
+        @keyframes starFloat {
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-4px) rotate(20deg);
+            }
+        }
+
+        @keyframes swirlLine {
+            0%,
+            100% {
+                transform: rotate(-10deg) scaleX(1);
+            }
+            50% {
+                transform: rotate(10deg) scaleX(1.3);
+            }
+        }
+
+        /* 向日葵 (Sunflowers) */
+        .tile-sunflower {
+            background: linear-gradient(135deg, #b8860b 0%, #daa520 30%, #f0c040 50%, #b8860b 100%);
+            color: #8b4513;
+        }
+        .tile-sunflower::before {
+            content: '✿';
+            font-size: 1.5em;
+            color: #5a2d0c;
+            animation: bloomRotate 4s linear infinite;
+        }
+
+        @keyframes bloomRotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* 鸢尾花 (Irises) */
+        .tile-iris {
+            background: linear-gradient(180deg, #4a2c6e 0%, #6b4c9a 40%, #8b6bae 70%, #4a2c6e 100%);
+            color: #d4c5e8;
+        }
+        .tile-iris::before {
+            content: '❁';
+            font-size: 1.5em;
+            animation: irisSway 3s ease-in-out infinite;
+        }
+
+        @keyframes irisSway {
+            0%,
+            100% {
+                transform: scaleY(1) rotate(0deg);
+            }
+            50% {
+                transform: scaleY(1.15) rotate(5deg);
+            }
+        }
+
+        /* 麦田 (Wheat Field) */
+        .tile-wheat {
+            background: linear-gradient(180deg, #5b8cbf 0%, #7baad4 25%, #d4a853 50%, #c4963d 75%, #a07828 100%);
+            color: #fff;
+        }
+        .tile-wheat::before {
+            content: '❦';
+            font-size: 1.4em;
+            animation: wheatWave 2s ease-in-out infinite;
+        }
+
+        @keyframes wheatWave {
+            0%,
+            100% {
+                transform: rotate(-5deg);
+            }
+            50% {
+                transform: rotate(5deg);
+            }
+        }
+
+        /* 杏花 (Almond Blossom) */
+        .tile-almond {
+            background: linear-gradient(135deg, #6baed6 0%, #9ecae1 40%, #c6dbef 70%, #f0f5fa 100%);
+            color: #2c5f8a;
+        }
+        .tile-almond::before {
+            content: '❀';
+            font-size: 1.4em;
+            animation: blossomDrop 2.5s ease-in-out infinite;
+        }
+
+        @keyframes blossomDrop {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-3px);
+            }
+        }
+
+        /* 卧室 (Bedroom) */
+        .tile-bedroom {
+            background: linear-gradient(135deg, #c47a4a 0%, #d4893a 30%, #e8a860 60%, #c47a4a 100%);
+            color: #5a2d1c;
+        }
+        .tile-bedroom::before {
+            content: '⌂';
+            font-size: 1.6em;
+            animation: houseBreathe 3s ease-in-out infinite;
+        }
+
+        @keyframes houseBreathe {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* 消除动画 */
+        .cell.matched {
+            animation: matchPop 0.4s ease-out forwards;
+        }
+
+        @keyframes matchPop {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.3);
+                opacity: 0.7;
+            }
+            100% {
+                transform: scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* 下落动画 */
+        .cell.drop-anim {
+            animation: dropIn 0.35s ease-out;
+        }
+
+        @keyframes dropIn {
+            0% {
+                transform: translateY(-60px);
+                opacity: 0;
+            }
+            60% {
+                transform: translateY(5px);
+            }
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* 连击文字 */
+        .combo-text {
+            position: fixed;
+            pointer-events: none;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+            z-index: 10;
+            animation: comboFlyUp 1.2s ease-out forwards;
+        }
+
+        @keyframes comboFlyUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(0.5);
+            }
+            20% {
+                transform: translateY(-20px) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-80px) scale(0.8);
+            }
+        }
+
+        /* 粒子效果 */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            border-radius: 50%;
+            z-index: 10;
+            animation: particleBurst 0.8s ease-out forwards;
+        }
+
+        @keyframes particleBurst {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--px), var(--py)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* 按钮 */
+        .btn {
+            background: linear-gradient(135deg, #f4a261, #e76f51);
+            border: none;
+            color: #1a1a2e;
+            font-weight: bold;
+            font-size: 1em;
+            padding: 12px 28px;
+            border-radius: 30px;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(244, 162, 97, 0.4);
+            font-family: 'Georgia', serif;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(244, 162, 97, 0.6);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* 提示闪烁 */
+        .cell.hint-glow {
+            animation: hintPulse 0.6s ease-in-out 3;
+        }
+
+        @keyframes hintPulse {
+            0%,
+            100% {
+                box-shadow: inset 0 0 5px rgba(255, 255, 255, 0.4);
+            }
+            50% {
+                box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.9);
+            }
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .cell {
+                width: 40px;
+                height: 40px;
+                border-radius: 7px;
+            }
+            .tile-inner {
+                font-size: 1.2em;
+                border-radius: 5px;
+            }
+            .title {
+                font-size: 1.6em;
+            }
+            .panel {
+                gap: 15px;
+                padding: 10px 20px;
+            }
+            .stat-value {
+                font-size: 1.3em;
+            }
+            .board {
+                gap: 2px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .cell {
+                width: 35px;
+                height: 35px;
+            }
+            .tile-inner {
+                font-size: 1em;
+            }
+            .title {
+                font-size: 1.3em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 星空背景 -->
+    <div class="stars-bg" id="starsBg"></div>
+
+    <!-- 旋涡背景 -->
+    <div class="swirl-bg">
+        <div class="swirl"></div>
+        <div class="swirl"></div>
+        <div class="swirl"></div>
+    </div>
+
+    <!-- 游戏主体 -->
+    <div class="game-container">
+        <div class="title-area">
+            <div class="title">✦ 星空消消乐 ✦</div>
+            <div class="subtitle">—— 致 敬 梵 高 ——</div>
+        </div>
+
+        <div class="panel">
+            <div class="stat">
+                <span class="stat-label">得 分</span>
+                <span class="stat-value" id="scoreDisplay">0</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">连 击</span>
+                <span class="stat-value" id="comboDisplay">0</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">关 卡</span>
+                <span class="stat-value" id="levelDisplay">1</span>
+            </div>
+            <button class="btn" onclick="game.resetGame()" id="restartBtn">重 新 开 始</button>
+            <button class="btn" style="background:linear-gradient(135deg,#ffd700,#f4a261);" onclick="game.showHint()">提 示</button>
+        </div>
+
+        <div class="board-wrapper">
+            <div class="board" id="board"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 梵高主题消消乐 ====================
+
+        const TILE_TYPES = ['starry', 'sunflower', 'iris', 'wheat', 'almond', 'bedroom'];
+        const TILE_NAMES = {
+            starry: '星月夜',
+            sunflower: '向日葵',
+            iris: '鸢尾花',
+            wheat: '麦田群鸦',
+            almond: '杏花盛开',
+            bedroom: '阿尔勒卧室'
+        };
+        const TILE_COLORS = {
+            starry: '#ffd700',
+            sunflower: '#f0c040',
+            iris: '#a78bfa',
+            wheat: '#d4a853',
+            almond: '#89c2d9',
+            bedroom: '#e07a5f'
+        };
+
+        const ROWS = 8;
+        const COLS = 8;
+        const MIN_MATCH = 3;
+
+        class VanGoghMatch3 {
+            constructor() {
+                this.grid = [];
+                this.score = 0;
+                this.combo = 0;
+                this.level = 1;
+                this.selected = null;
+                this.isProcessing = false;
+                this.isLocked = false;
+                this.moveCount = 0;
+                this.targetScore = 800;
+                this.totalCleared = 0;
+                this.levelUpCleared = 30;
+                this.boardEl = document.getElementById('board');
+                this.scoreDisplay = document.getElementById('scoreDisplay');
+                this.comboDisplay = document.getElementById('comboDisplay');
+                this.levelDisplay = document.getElementById('levelDisplay');
+
+                this.initStars();
+                this.initGrid();
+                this.renderBoard();
+                this.updateUI();
+                this.bindEvents();
+            }
+
+            // 生成星空背景
+            initStars() {
+                const container = document.getElementById('starsBg');
+                const count = 80;
+                for (let i = 0; i < count; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    const size = Math.random() * 3 + 1;
+                    star.style.width = size + 'px';
+                    star.style.height = size + 'px';
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = Math.random() * 100 + '%';
+                    star.style.setProperty('--dur', (Math.random() * 3 + 2) + 's');
+                    star.style.setProperty('--delay', (Math.random() * 3) + 's');
+                    container.appendChild(star);
+                }
+            }
+
+            // 初始化网格
+            initGrid() {
+                this.grid = [];
+                for (let r = 0; r < ROWS; r++) {
+                    this.grid[r] = [];
+                    for (let c = 0; c < COLS; c++) {
+                        this.grid[r][c] = this.randomTileNoMatch(r, c);
+                    }
+                }
+                // 确保初始棋盘有可消组合
+                this.ensurePossibleMoves();
+            }
+
+            // 随机生成不产生三消的方块
+            randomTileNoMatch(r, c) {
+                const forbidden = new Set();
+                // 检查左边
+                if (c >= 2 && this.grid[r][c - 1] === this.grid[r][c - 2]) {
+                    forbidden.add(this.grid[r][c - 1]);
+                }
+                // 检查上边
+                if (r >= 2 && this.grid[r - 1] && this.grid[r - 1][c] === this.grid[r - 2]?.[c]) {
+                    forbidden.add(this.grid[r - 1][c]);
+                }
+                const available = TILE_TYPES.filter(t => !forbidden.has(t));
+                return available[Math.floor(Math.random() * available.length)];
+            }
+
+            // 检查是否有可行的消除
+            findMatch(r, c, type) {
+                if (type === undefined) type = this.grid[r][c];
+                const matches = [[r, c]];
+                // 水平
+                let lc = c - 1;
+                while (lc >= 0 && this.grid[r][lc] === type) {
+                    matches.push([r, lc]);
+                    lc--;
+                }
+                let rc = c + 1;
+                while (rc < COLS && this.grid[r][rc] === type) {
+                    matches.push([r, rc]);
+                    rc++;
+                }
+                if (matches.length >= MIN_MATCH) return matches;
+
+                const matchesV = [[r, c]];
+                let ur = r - 1;
+                while (ur >= 0 && this.grid[ur][c] === type) {
+                    matchesV.push([ur, c]);
+                    ur--;
+                }
+                let dr = r + 1;
+                while (dr < ROWS && this.grid[dr][c] === type) {
+                    matchesV.push([dr, c]);
+                    dr++;
+                }
+                if (matchesV.length >= MIN_MATCH) return matchesV;
+                return null;
+            }
+
+            // 查找所有匹配
+            findAllMatches() {
+                const matched = new Set();
+                const matchGroups = [];
+
+                for (let r = 0; r < ROWS; r++) {
+                    for (let c = 0; c < COLS; c++) {
+                        if (this.grid[r][c] === null) continue;
+                        const type = this.grid[r][c];
+                        // 水平检查
+                        if (c <= COLS - MIN_MATCH) {
+                            let count = 1;
+                            while (c + count < COLS && this.grid[r][c + count] === type) count++;
+                            if (count >= MIN_MATCH) {
+                                const group = [];
+                                for (let i = 0; i < count; i++) {
+                                    const key = `${r},${c + i}`;
+                                    if (!matched.has(key)) {
+                                        matched.add(key);
+                                        group.push([r, c + i]);
+                                    }
+                                }
+                                if (group.length > 0) matchGroups.push(group);
+                            }
+                            c += count - 1;
+                        }
+                    }
+                }
+
+                for (let c = 0; c < COLS; c++) {
+                    for (let r = 0; r < ROWS; r++) {
+                        if (this.grid[r][c] === null) continue;
+                        const type = this.grid[r][c];
+                        if (r <= ROWS - MIN_MATCH) {
+                            let count = 1;
+                            while (r + count < ROWS && this.grid[r + count][c] === type) count++;
+                            if (count >= MIN_MATCH) {
+                                const group = [];
+                                for (let i = 0; i < count; i++) {
+                                    const key = `${r + i},${c}`;
+                                    if (!matched.has(key)) {
+                                        matched.add(key);
+                                        group.push([r + i, c]);
+                                    }
+                                }
+                                if (group.length > 0) matchGroups.push(group);
+                            }
+                            r += count - 1;
+                        }
+                    }
+                }
+
+                return { matched, matchGroups };
+            }
+
+            // 确保存在可用的消除操作
+            ensurePossibleMoves() {
+                if (this.hasValidMove()) return;
+
+                // 重新洗牌
+                const allTypes = [];
+                for (let r = 0; r < ROWS; r++) {
+                    for (let c = 0; c < COLS; c++) {
+                        allTypes.push(this.grid[r][c]);
+                    }
+                }
+                // Fisher-Yates shuffle
+                for (let i = allTypes.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [allTypes[i], allTypes[j]] = [allTypes[j], allTypes[i]];
+                }
+                let idx = 0;
+                for (let r = 0; r < ROWS; r++) {
+                    for (let c = 0; c < COLS; c++) {
+                        this.grid[r][c] = allTypes[idx++];
+                    }
+                }
+
+                if (!this.hasValidMove()) {
+                    this.initGrid();
+                }
+            }
+
+            // 检查是否有有效移动
+            hasValidMove() {
+                const directions = [
+                    [0, 1],
+                    [1, 0]
+                ];
+                for (let r = 0; r < ROWS; r++) {
+                    for (let c = 0; c < COLS; c++) {
+                        for (const [dr, dc] of directions) {
+                            const nr = r + dr;
+                            const nc = c + dc;
+                            if (nr < ROWS && nc < COLS) {
+                                // 模拟交换
+                                const temp = this.grid[r][c];
+                                this.grid[r][c] = this.grid[nr][nc];
+                                this.grid[nr][nc] = temp;
+                                if (this.findMatch(r, c) || this.findMatch(nr, nc)) {
+                                    this.grid[nr][nc] = this.grid[r][c];
+                                    this.grid[r][c] = temp;
+                                    return true;
+                                }
+                                this.grid[nr][nc] = this.grid[r][c];
+                                this.grid[r][c] = temp;
+                            }
+                        }
+                    }
+                }
+                return false;
+            }
+
+            // 找到提示的移动
+            findHintMove() {
+                const directions = [
+                    [0, 1],
+                    [1, 0],
+                    [0, -1],
+                    [-1, 0]
+                ];
+                for (let r = 0; r < ROWS; r++) {
+                    for (let c = 0; c < COLS; c++) {
+                        for (const [dr, dc] of directions) {
+                            const nr = r + dr;
+                            const nc = c + dc;
+                            if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+                                const temp = this.grid[r][c];
+                                this.grid[r][c] = this.grid[nr][nc];
+                                this.grid[nr][nc] = temp;
+                                if (this.findMatch(r, c) || this.findMatch(nr, nc)) {
+                                    this.grid[nr][nc] = this.grid[r][c];
+                                    this.grid[r][c] = temp;
+                                    return [
+                                        [r, c],
+                                        [nr, nc]
+                                    ];
+                                }
+                                this.grid[nr][nc] = this.grid[r][c];
+                                this.grid[r][c] = temp;
+                            }
+                        }
+                    }
+                }
+                return null;
+            }
+
+            // 显示提示
+            showHint() {
+                if (this.isProcessing) return;
+                const hint = this.findHintMove();
+                if (!hint) return;
+                const cells = document.querySelectorAll('.cell');
+                hint.forEach(([r, c]) => {
+                    const idx = r * COLS + c;
+                    if (cells[idx]) {
+                        cells[idx].classList.add('hint-glow');
+                        setTimeout(() => cells[idx].classList.remove('hint-glow'), 1800);
+                    }
+                });
+            }
+
+            // 渲染棋盘
+            renderBoard() {
+                this.boardEl.style.gridTemplateColumns = `repeat(${COLS}, 1fr)`;
+                this.boardEl.innerHTML = '';
+
+                for (let r = 0; r < ROWS; r++) {
+                    for (let c = 0; c < COLS; c++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        cell.dataset.row = r;
+                        cell.dataset.col = c;
+
+                        if (this.grid[r][c] !== null) {
+                            const inner = document.createElement('div');
+                            inner.className = `tile-inner tile-${this.grid[r][c]}`;
+                            cell.appendChild(inner);
+                        }
+
+                        this.boardEl.appendChild(cell);
+                    }
+                }
+            }
+
+            // 更新单元格的类
+            updateCellClass(r, c) {
+                const idx = r * COLS + c;
+                const cells = this.boardEl.querySelectorAll('.cell');
+                if (idx >= cells.length) return;
+                const cell = cells[idx];
+                if (this.grid[r][c] === null) {
+                    cell.innerHTML = '';
+                    return;
+                }
+                const inner = document.createElement('div');
+                inner.className = `tile-inner tile-${this.grid[r][c]}`;
+                cell.innerHTML = '';
+                cell.appendChild(inner);
+            }
+
+            // 绑定事件
+            bindEvents() {
+                this.boardEl.addEventListener('click', (e) => {
+                    if (this.isProcessing) return;
+                    const cell = e.target.closest('.cell');
+                    if (!cell) return;
+                    const r = parseInt(cell.dataset.row);
+                    const c = parseInt(cell.dataset.col);
+                    this.handleCellClick(r, c);
+                });
+
+                // 触摸滑动支持
+                let touchStart = null;
+                this.boardEl.addEventListener('touchstart', (e) => {
+                    if (this.isProcessing) return;
+                    const cell = e.target.closest('.cell');
+                    if (!cell) return;
+                    touchStart = {
+                        r: parseInt(cell.dataset.row),
+                        c: parseInt(cell.dataset.col),
+                        x: e.touches[0].clientX,
+                        y: e.touches[0].clientY
+                    };
+                });
+
+                this.boardEl.addEventListener('touchend', (e) => {
+                    if (!touchStart || this.isProcessing) return;
+                    const dx = (e.changedTouches[0]?.clientX || 0) - touchStart.x;
+                    const dy = (e.changedTouches[0]?.clientY || 0) - touchStart.y;
+
+                    if (Math.abs(dx) < 15 && Math.abs(dy) < 15) {
+                        // 点击
+                        this.handleCellClick(touchStart.r, touchStart.c);
+                    } else {
+                        // 滑动
+                        let dr = 0,
+                            dc = 0;
+                        if (Math.abs(dx) > Math.abs(dy)) {
+                            dc = dx > 0 ? 1 : -1;
+                        } else {
+                            dr = dy > 0 ? 1 : -1;
+                        }
+                        const nr = touchStart.r + dr;
+                        const nc = touchStart.c + dc;
+                        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+                            this.handleCellClick(touchStart.r, touchStart.c);
+                            // 如果已有选中，自动处理
+                            if (this.selected && this.selected[0] === touchStart.r && this.selected[1] ===
+                                touchStart.c) {
+                                this.processMove(touchStart.r, touchStart.c, nr, nc);
+                            }
+                        }
+                    }
+                    touchStart = null;
+                });
+            }
+
+            // 处理单元格点击
+            handleCellClick(r, c) {
+                if (this.isProcessing) return;
+                if (this.grid[r][c] === null) return;
+
+                const cells = this.boardEl.querySelectorAll('.cell');
+
+                if (this.selected === null) {
+                    this.selected = [r, c];
+                    const idx = r * COLS + c;
+                    cells[idx]?.classList.add('selected');
+                } else {
+                    const [sr, sc] = this.selected;
+                    cells[sr * COLS + sc]?.classList.remove('selected');
+
+                    if (sr === r && sc === c) {
+                        this.selected = null;
+                        return;
+                    }
+
+                    // 检查是否相邻
+                    const isAdjacent = (Math.abs(sr - r) + Math.abs(sc - c)) === 1;
+                    if (isAdjacent) {
+                        this.processMove(sr, sc, r, c);
+                    } else {
+                        // 选择新方块
+                        this.selected = [r, c];
+                        const idx = r * COLS + c;
+                        cells[idx]?.classList.add('selected');
+                    }
+                }
+            }
+
+            // 处理移动
+            async processMove(r1, c1, r2, c2) {
+                this.isProcessing = true;
+                this.clearSelection();
+                this.moveCount++;
+
+                // 播放交换动画
+                const cells = this.boardEl.querySelectorAll('.cell');
+                const cell1 = cells[r1 * COLS + c1];
+                const cell2 = cells[r2 * COLS + c2];
+
+                const dc = c2 - c1;
+                const dr = r2 - r1;
+                let anim1 = '', anim2 = '';
+                if (dc === 1) { anim1 = 'swap-right'; anim2 = 'swap-left'; }
+                else if (dc === -1) { anim1 = 'swap-left'; anim2 = 'swap-right'; }
+                else if (dr === 1) { anim1 = 'swap-down'; anim2 = 'swap-up'; }
+                else { anim1 = 'swap-up'; anim2 = 'swap-down'; }
+
+                cell1?.classList.add(anim1);
+                cell2?.classList.add(anim2);
+
+                // 交换数据
+                const temp = this.grid[r1][c1];
+                this.grid[r1][c1] = this.grid[r2][c2];
+                this.grid[r2][c2] = temp;
+
+                await this.sleep(180);
+                this.updateCellClass(r1, c1);
+                this.updateCellClass(r2, c2);
+                await this.sleep(70);
+
+                // 检查匹配
+                const match1 = this.findMatch(r1, c1);
+                const match2 = this.findMatch(r2, c2);
+
+                if (!match1 && !match2) {
+                    // 无匹配，换回
+                    const tempBack = this.grid[r1][c1];
+                    this.grid[r1][c1] = this.grid[r2][c2];
+                    this.grid[r2][c2] = tempBack;
+
+                    cell1?.classList.add(anim2);
+                    cell2?.classList.add(anim1);
+                    await this.sleep(180);
+                    this.updateCellClass(r1, c1);
+                    this.updateCellClass(r2, c2);
+                    await this.sleep(70);
+
+                    this.moveCount--;
+                    this.isProcessing = false;
+                    return;
+                }
+
+                this.combo = 0;
+                await this.processMatches();
+                this.isProcessing = false;
+            }
+
+            // 处理消除链
+            async processMatches() {
+                const { matched, matchGroups } = this.findAllMatches();
+
+                if (matched.size === 0) {
+                    this.combo = 0;
+                    this.updateUI();
+                    this.ensurePossibleMoves();
+                    return;
+                }
+
+                this.combo++;
+                const basePoints = matched.size * 10;
+                const comboBonus = this.combo > 1 ? this.combo * 15 : 0;
+                const points = basePoints + comboBonus;
+                this.score += points;
+                this.totalCleared += matched.size;
+
+                // 显示组合信息
+                if (this.combo > 1) {
+                    this.showComboText(this.combo, points);
+                }
+
+                // 粒子效果
+                this.spawnParticles(matched);
+
+                // 播放消除动画
+                const cells = this.boardEl.querySelectorAll('.cell');
+                matched.forEach(([r, c]) => {
+                    const idx = r * COLS + c;
+                    cells[idx]?.classList.add('matched');
+                });
+
+                await this.sleep(400);
+
+                // 清空消除的方块
+                matched.forEach(([r, c]) => {
+                    this.grid[r][c] = null;
+                });
+                matched.forEach(([r, c]) => {
+                    this.updateCellClass(r, c);
+                });
+
+                await this.sleep(100);
+
+                // 下落
+                await this.dropTiles();
+                await this.sleep(150);
+
+                // 填充空位
+                await this.fillEmpty();
+                await this.sleep(200);
+
+                // 检查升级
+                this.checkLevelUp();
+
+                // 更新UI
+                this.updateUI();
+
+                // 递归处理连锁
+                await this.processMatches();
+            }
+
+            // 方块下落
+            async dropTiles() {
+                let dropped = false;
+
+                for (let c = 0; c < COLS; c++) {
+                    let writeRow = ROWS - 1;
+                    for (let r = ROWS - 1; r >= 0; r--) {
+                        if (this.grid[r][c] !== null) {
+                            if (r !== writeRow) {
+                                this.grid[writeRow][c] = this.grid[r][c];
+                                this.grid[r][c] = null;
+                                dropped = true;
+                            }
+                            writeRow--;
+                        }
+                    }
+                }
+
+                if (dropped) {
+                    // 重新渲染并加下落动画
+                    for (let r = 0; r < ROWS; r++) {
+                        for (let c = 0; c < COLS; c++) {
+                            this.updateCellClass(r, c);
+                        }
+                    }
+                    await this.sleep(50);
+                    const cells = this.boardEl.querySelectorAll('.cell');
+                    for (let c = 0; c < COLS; c++) {
+                        for (let r = 0; r < ROWS; r++) {
+                            const idx = r * COLS + c;
+                            if (this.grid[r][c] !== null) {
+                                cells[idx]?.classList.add('drop-anim');
+                            }
+                        }
+                    }
+                    await this.sleep(380);
+                }
+            }
+
+            // 填充空位（仅填充每列顶部的空位）
+            async fillEmpty() {
+                let filled = false;
+                const newTiles = [];
+                for (let c = 0; c < COLS; c++) {
+                    for (let r = 0; r < ROWS; r++) {
+                        if (this.grid[r][c] === null) {
+                            this.grid[r][c] = TILE_TYPES[Math.floor(Math.random() * TILE_TYPES.length)];
+                            newTiles.push([r, c]);
+                            filled = true;
+                        }
+                    }
+                }
+
+                if (filled) {
+                    for (let r = 0; r < ROWS; r++) {
+                        for (let c = 0; c < COLS; c++) {
+                            this.updateCellClass(r, c);
+                        }
+                    }
+                    const cells = this.boardEl.querySelectorAll('.cell');
+                    newTiles.forEach(([r, c]) => {
+                        cells[r * COLS + c]?.classList.add('drop-anim');
+                    });
+                    await this.sleep(380);
+                }
+            }
+
+            // 检查升级
+            checkLevelUp() {
+                const needed = this.level * this.levelUpCleared;
+                if (this.totalCleared >= needed) {
+                    this.level++;
+                    this.showLevelUp();
+                }
+            }
+
+            // 粒子效果
+            spawnParticles(matchedSet) {
+                const boardRect = this.boardEl.getBoundingClientRect();
+                matchedSet.forEach(([r, c]) => {
+                    const idx = r * COLS + c;
+                    const cells = this.boardEl.querySelectorAll('.cell');
+                    if (idx >= cells.length) return;
+                    const cellRect = cells[idx].getBoundingClientRect();
+                    const cx = cellRect.left + cellRect.width / 2;
+                    const cy = cellRect.top + cellRect.height / 2;
+                    const type = this.grid[r]?.[c] || 'starry';
+                    const color = TILE_COLORS[type];
+
+                    for (let i = 0; i < 6; i++) {
+                        const particle = document.createElement('div');
+                        particle.className = 'particle';
+                        particle.style.left = cx + 'px';
+                        particle.style.top = cy + 'px';
+                        particle.style.width = (Math.random() * 6 + 3) + 'px';
+                        particle.style.height = particle.style.width;
+                        particle.style.background = color;
+                        particle.style.setProperty('--px', (Math.random() - 0.5) * 80 + 'px');
+                        particle.style.setProperty('--py', (Math.random() - 0.5) * 80 + 'px');
+                        document.body.appendChild(particle);
+                        setTimeout(() => particle.remove(), 800);
+                    }
+                });
+            }
+
+            // 显示连击文字
+            showComboText(combo, points) {
+                const boardRect = this.boardEl.getBoundingClientRect();
+                const el = document.createElement('div');
+                el.className = 'combo-text';
+                el.textContent = `${combo}x 连击! +${points}`;
+                el.style.left = (boardRect.left + boardRect.width / 2 - 60) + 'px';
+                el.style.top = (boardRect.top - 20) + 'px';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1200);
+            }
+
+            // 显示升级
+            showLevelUp() {
+                const el = document.createElement('div');
+                el.className = 'combo-text';
+                el.textContent = `🎨 升级! 第 ${this.level} 关`;
+                el.style.fontSize = '2em';
+                el.style.left = '50%';
+                el.style.top = '40%';
+                el.style.transform = 'translate(-50%, -50%)';
+                el.style.animation = 'comboFlyUp 2s ease-out forwards';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 2000);
+            }
+
+            // 更新UI
+            updateUI() {
+                this.scoreDisplay.textContent = this.score;
+                this.comboDisplay.textContent = this.combo;
+                this.levelDisplay.textContent = this.level;
+
+                // 弹跳效果
+                this.scoreDisplay.classList.add('bump');
+                setTimeout(() => this.scoreDisplay.classList.remove('bump'), 400);
+            }
+
+            // 清除选择
+            clearSelection() {
+                if (this.selected) {
+                    const [sr, sc] = this.selected;
+                    const cells = this.boardEl.querySelectorAll('.cell');
+                    cells[sr * COLS + sc]?.classList.remove('selected');
+                    this.selected = null;
+                }
+            }
+
+            // 重置游戏
+            resetGame() {
+                this.isProcessing = true;
+                this.score = 0;
+                this.combo = 0;
+                this.level = 1;
+                this.selected = null;
+                this.moveCount = 0;
+                this.totalCleared = 0;
+                this.initGrid();
+                this.renderBoard();
+                this.updateUI();
+                this.isProcessing = false;
+            }
+
+            sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+        }
+
+        // 启动游戏
+        const game = new VanGoghMatch3();
+    </script>
+</body>
+</html>
